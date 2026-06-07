@@ -96,13 +96,13 @@ function love.mousepressed(x, y, button, istouch)
         if button == 1 then
           if Grid[tx][ty] == "NIL" then
             Grid[tx][ty] = Turn
-            if check4win(tx, ty, mx, my) then  
+            if check4win() then  
               Win = true
               return
             end
             if Turn == "X" then
               ai()
-              if check4win(0, 0, mx, my) then
+              if check4win() then
                 Win = true
                 return
               end
@@ -140,10 +140,7 @@ function check4win(cx, cy, maxx, maxy)
   --end
   --
   --new algorithm for checking win is to through the row and column on which last clicked element was clicked on
-  for i = 0, maxx-1, 1 do
-    if Grid[i][cy] == "X" then
-    else return false
-    end
-  end
-  return true
+  t_check_x = true
+  t_check_y = true
+  t_check_d = true
 end

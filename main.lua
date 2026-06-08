@@ -140,7 +140,30 @@ function check4win(cx, cy, maxx, maxy)
   --end
   --
   --new algorithm for checking win is to through the row and column on which last clicked element was clicked on
-  t_check_x = true
+  t_check_x = 2
   t_check_y = true
   t_check_d = true
+
+  for i = 0, mx-1, 1 do
+    if Grid[i][cy] == "X" then
+      if i != 0 then
+        if Grid[i-1][cy] == "X" then
+          t_check_x = 1
+        end
+        if Grid[i-1][cy] != "X" then
+          t_check_x = -1
+        end
+      end
+    end
+    if Grid[i][cy] == "O" then
+      if i != 0 then
+        if Grid[i-1][cy] == "O" then
+          t_check_x = 0
+        end
+        if Grid[i-1][cy] != "O" then
+          t_check_x = -1
+        end
+      end
+    end
+  end
 end

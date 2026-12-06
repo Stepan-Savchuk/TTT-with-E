@@ -96,13 +96,13 @@ function love.mousepressed(x, y, button, istouch)
         if button == 1 then
           if Grid[tx][ty] == "NIL" then
             Grid[tx][ty] = Turn
-            if check4win() then  
+            if check4win(tx, ty) then  
               Win = true
               return
             end
             if Turn == "X" then
               ai()
-              if check4win() then
+              if check4win(tx, ty) then
                 Win = true
                 return
               end
@@ -140,30 +140,57 @@ function check4win(cx, cy, maxx, maxy)
   --end
   --
   --new algorithm for checking win is to through the row and column on which last clicked element was clicked on
-  t_check_x = 2
+  t_check_x = true
   t_check_y = true
   t_check_d = true
 
-  for i = 0, mx-1, 1 do
-    if Grid[i][cy] == "X" then
-      if i != 0 then
-        if Grid[i-1][cy] == "X" then
-          t_check_x = 1
-        end
-        if Grid[i-1][cy] != "X" then
-          t_check_x = -1
-        end
+  for i=0, mx-1, 1 do
+    if Grid[i][cy] ~= "X" then
+      t_check_x = false
+      break
+    end
+  end
+  if t_check_x == true then
+    return true
+  end
+
+  for i=0, my-1, 1 do
+    if Grid[cx][i] ~= "X" then
+      t_check_y = false
+      break
+    end
+  end
+  if t_check_y == true then
+    return true
+  end
+
+  if Grid[0][0] == "X" or Grid[mx-1][my-1] == "X" then
+    for i=0, mx-1, 1 do
+      if Grid[i][i] ~= "X" then
+        t_check_d = false
+        break
       end
     end
-    if Grid[i][cy] == "O" then
-      if i != 0 then
-        if Grid[i-1][cy] == "O" then
-          t_check_x = 0
-        end
-        if Grid[i-1][cy] != "O" then
-          t_check_x = -1
-        end
+    if t_check_d == true then
+      return true
+    end
+  end
+
+  t_check_d = true
+
+  if Grid[0][my-1] == "X" or Grid[mx-1][0] == "X" then
+    local i = 0
+    local j = mx-1
+    while i <= my-1 do
+      if Grid[j][i] ~= "X" then
+        t_check_d = false
+        break
       end
+      i = i+1
+      j = j-1
+    end
+    if t_check_d == true then
+      return true
     end
   end
 end

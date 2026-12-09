@@ -1,5 +1,9 @@
---TODO: Second-rate adapt grid to be have more than 3x3 tiles
---
+--TODO: Second-rate:
+-- 1.adapt grid to be have more than 3x3 tiles (Gemini advice is to make separate value for cell-size)
+-- 2.add checking win for enemy into check4win() (may be possible through adding new argument for character)
+-- 3.divide code into modules (Gemini advice about which I hesitate: grid.lua), ai.lua, ui.lua etc.
+-- 4.replace number-states with constants (like: MENU, GAME, FINISH etc.)
+-- 5.
 --Third-rate Priority: add multipliers, like xx banana(which fills current tiles or clears them, depends on which action player takes)
 
 function love.load()
@@ -96,13 +100,13 @@ function love.mousepressed(x, y, button, istouch)
         if button == 1 then
           if Grid[tx][ty] == "NIL" then
             Grid[tx][ty] = Turn
-            if check4win(tx, ty) then  
+            if check4win(tx, ty, "X") then  
               Win = true
               return
             end
             if Turn == "X" then
               ai()
-              if check4win(tx, ty) then
+              if check4win(tx, ty, "O") then
                 Win = true
                 return
               end
@@ -134,7 +138,7 @@ function ai()
   end
 end
 
-function check4win(cx, cy, maxx, maxy)
+function check4win(cx, cy, char)
   --if ((Grid[0][0] == "X" and Grid[1][1] == "X" and Grid[2][2] == "X") or (Grid[0][0] == "X" and Grid[0][1] == "X" and Grid[0][2] == "X") or (Grid[1][0] == "X" and Grid[1][1] == "X" and Grid[1][2] == "X") or (Grid[2][0] == "X" and Grid[2][1] == "X" and Grid[2][2] == "X") or (Grid[0][0] == "X" and Grid[1][0] == "X" and Grid[2][0] == "X") or (Grid[0][1] == "X" and Grid[1][1] == "X" and Grid[2][1] == "X") or (Grid[0][2] == "X" and Grid[1][2] == "X" and Grid[2][2] == "X")) or ((Grid[0][0] == "O" and Grid[1][1] == "O" and Grid[2][2] == "O") or (Grid[0][0] == "O" and Grid[0][1] == "O" and Grid[0][2] == "O") or (Grid[1][0] == "O" and Grid[1][1] == "O" and Grid[1][2] == "O") or (Grid[2][0] == "O" and Grid[2][1] == "O" and Grid[2][2] == "O") or (Grid[0][0] == "O" and Grid[1][0] == "O" and Grid[2][0] == "O") or (Grid[0][1] == "O" and Grid[1][1] == "O" and Grid[2][1] == "O") or (Grid[0][2] == "O" and Grid[1][2] == "O" and Grid[2][2] == "O")) then
    -- return true
   --end
@@ -145,7 +149,7 @@ function check4win(cx, cy, maxx, maxy)
   t_check_d = true
 
   for i=0, mx-1, 1 do
-    if Grid[i][cy] ~= "X" then
+    if Grid[i][cy] ~= char then
       t_check_x = false
       break
     end
@@ -155,7 +159,7 @@ function check4win(cx, cy, maxx, maxy)
   end
 
   for i=0, my-1, 1 do
-    if Grid[cx][i] ~= "X" then
+    if Grid[cx][i] ~= char then
       t_check_y = false
       break
     end
@@ -164,9 +168,9 @@ function check4win(cx, cy, maxx, maxy)
     return true
   end
 
-  if Grid[0][0] == "X" or Grid[mx-1][my-1] == "X" then
+  if Grid[0][0] == char or Grid[mx-1][my-1] == char then
     for i=0, mx-1, 1 do
-      if Grid[i][i] ~= "X" then
+      if Grid[i][i] ~= char then
         t_check_d = false
         break
       end
@@ -178,11 +182,11 @@ function check4win(cx, cy, maxx, maxy)
 
   t_check_d = true
 
-  if Grid[0][my-1] == "X" or Grid[mx-1][0] == "X" then
+  if Grid[0][my-1] == char or Grid[mx-1][0] == char then
     local i = 0
     local j = mx-1
     while i <= my-1 do
-      if Grid[j][i] ~= "X" then
+      if Grid[j][i] ~= char then
         t_check_d = false
         break
       end

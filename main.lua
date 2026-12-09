@@ -5,7 +5,6 @@
 -- 4.replace number-states with constants (like: MENU, GAME, FINISH etc.)
 -- 5.
 --Third-rate Priority: add multipliers, like xx banana(which fills current tiles or clears them, depends on which action player takes)
---TODO: --Third-rate Priority: add multipliers, like xx banana(which fills current tiles or clears them, depends on which action player takes)
 
 Player = {
   sprite = "",

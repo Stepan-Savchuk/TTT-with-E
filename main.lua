@@ -7,7 +7,7 @@
 --Third-rate Priority: add multipliers, like xx banana(which fills current tiles or clears them, depends on which action player takes)
 
 Player = {
-  sprite = "",
+ -- sprite = "",
   item1ID = -1,
   item2ID = -1,
   item3ID = -1,
@@ -24,13 +24,13 @@ function Player:new(player)
   return player
 end
 
-function Player:initSprite()
-  self.sprite = love.graphics.newImage(self.sprite ..".png")
-end
+--function Player:initSprite()
+  --self.sprite = love.graphics.newImage(self.sprite)
+--end
 
-function Player:getSprite()
-  return self.sprite
-end
+--function Player:getSprite()
+--  return self.sprite
+--end
 
 function Player:setItemsIDs(item1Id, item2Id, item3Id)
   self.item1ID = item1Id
@@ -98,8 +98,14 @@ end
 
 
 function love.load()
-  X_sprite = love.graphics.newImage("X2.png")
-  O_sprite = love.graphics.newImage("O2.png")
+  playerX = Player:new({-1, -1, -1, 0, 0, 0, 1})
+  playerO = Player:new({-1, -1, -1, 0, 0, 0, 1})
+
+ -- playerX:initSprite()
+ -- playerO:initSprite()
+
+  playerX_sprite = love.graphics.newImage("X2.png")
+  playerO_sprite = love.graphics.newImage("O2.png")
 
   mx = 3
   my = 3
@@ -114,8 +120,9 @@ function love.load()
   end
 
   Turn = "X"
-  X_Eraser = 1
-  O_Eraser = 1
+
+  hasUsedItem = false
+  hasUsedEraser = false
 
   Win = false
   InGame = true
@@ -152,15 +159,16 @@ end
 function action_clear_cell(x, y, turn)
   if (Turn == "X" and X_Eraser>0) or (Turn =="O" and O_Eraser>0) then --[put setters and getters after creationg --]
     Grid[x][y] = "NIL"
-    if Turn = "X" then
+    if Turn == "X" then
       X_Eraser = X_Eraser - 1
       return
     end
-    if Turn = "O" then
+    if Turn == "O" then
       O_Eraser = O_Eraser - 1
       return
     end
   end
+end
 
 -- action_use_item is purely prototypical for now(08.12.2026 16:10)
 
@@ -179,8 +187,8 @@ function love.draw()
   
     local testString = "Player " ..Turn
     love.graphics.print(testString, (129*3)+64, 32, 0, 4, 4)
-    love.graphics.print("X Eraser left" ..X_Eraser, (129*3)+64, 64, 0, 4, 4)
-    love.graphics.print("O Eraser left" ..O_Eraser, (129*3)+64, 96, 0, 4, 4)
+    love.graphics.print("X Eraser left" ..playerX:getEraserAmount(), (129*3)+64, 64, 0, 4, 4)
+    love.graphics.print("O Eraser left" ..playerX:getEraserAmount(), (129*3)+64, 96, 0, 4, 4)
 
     for i = 0, 2, 1 do
       love.graphics.line((129+(129*i)), 0, (129+(129*i)), (129*3))
@@ -189,10 +197,10 @@ function love.draw()
     for i = 0, mx-1, 1 do
       for j = 0, my-1, 1 do
         if Grid[i][j] == "X" then
-          love.graphics.draw(X_sprite, (i*128), (j*128))
+          love.graphics.draw(playerX_sprite, (i*128), (j*128))
         end
         if Grid[i][j] == "O" then
-          love.graphics.draw(O_sprite, (i*128), (j*128))
+          love.graphics.draw(playerO_sprite, (i*128), (j*128))
         end
       end
     end
@@ -214,38 +222,35 @@ function love.keypressed(key)
   end
 end
 
-function love.mousepressed(x, y, button, istouch)
-  if State == 1 then
-    if x < (129*mx) and y < (129*my) then
-      local tx = math.floor(x / 128)
-      local ty = math.floor(y / 128)
 
-      if Turn == "X" then
-        
-        if button == 1 then
-          if Grid[tx][ty] == "NIL" then
-            Grid[tx][ty] = Turn
-            if check4win(tx, ty) then  
-              Win = true
-              return
-            end
-            if Turn == "X" then
-              ai()
-              if check4win(tx, ty) then
-                Win = true
-                return
-              end
-            end
+--put all of the inside code in separate functions like functions
+-- of actiion_ module/system (should rethink my approach)
+-- I think I need to implement signals system to actually separate my code
+-- and shi, like:
+-- if button == 1 then
+--    sig = true
+--    OR
+--    signals:call(2//LMB is pressed)
+--or shi like that
+--Might actually be useful to implement
+-- OR
+-- I fuck optimization for now and will just use love.mousepressed
+-- or love.mouse in love.update for quick prototyping and when
+-- actions will be finished I'll refactor it
+function love.mousepressed(x, y, button, istouch, presses)
+  if State == 1 then
+    if (x > 0 and x < mx*129) and (y > 0 and y < my*129) then
+      local tx = math.floor(x/128)
+      local ty = math.floor(y/128)
+
+      if button == 1 then
+        if Grid[tx][ty] == "NIL" then
+          action_fill_cell(tx, ty, Turn)
+          if check4win(tx, ty, Turn) then
+            Win = true
+            return
           end
-        end
-        if button == 2 then
-          if Turn == "X" then
-            if X_Eraser <= 0 then
-              return
-            end
-            X_Eraser = X_Eraser - 1
-          end
-          Grid[tx][ty] = "NIL"
+          Turn = change_turn(Turn)
         end
       end
     end
@@ -269,7 +274,7 @@ function check4win(cx, cy, maxx, maxy)
   t_check_d = true
 
   for i=0, mx-1, 1 do
-    if Grid[i][cy] ~= "X" then
+    if Grid[i][cy] ~= Turn then
       t_check_x = false
       break
     end
@@ -279,7 +284,7 @@ function check4win(cx, cy, maxx, maxy)
   end
 
   for i=0, my-1, 1 do
-    if Grid[cx][i] ~= "X" then
+    if Grid[cx][i] ~= Turn then
       t_check_y = false
       break
     end
@@ -288,9 +293,9 @@ function check4win(cx, cy, maxx, maxy)
     return true
   end
 
-  if Grid[0][0] == "X" or Grid[mx-1][my-1] == "X" then
+  if Grid[0][0] == Turn or Grid[mx-1][my-1] == Turn then
     for i=0, mx-1, 1 do
-      if Grid[i][i] ~= "X" then
+      if Grid[i][i] ~= Turn then
         t_check_d = false
         break
       end
@@ -302,11 +307,11 @@ function check4win(cx, cy, maxx, maxy)
 
   t_check_d = true
 
-  if Grid[0][my-1] == "X" or Grid[mx-1][0] == "X" then
+  if Grid[0][my-1] == Turn or Grid[mx-1][0] == Turn then
     local i = 0
     local j = mx-1
     while i <= my-1 do
-      if Grid[j][i] ~= "X" then
+      if Grid[j][i] ~= Turn then
         t_check_d = false
         break
       end
